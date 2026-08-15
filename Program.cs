@@ -1,16 +1,26 @@
-using StudendPortal.Middleware;
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services
 builder.Services.AddControllers();
+
+// Add CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("NextJsPolicy", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:3000")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Custom error handling middleware
-app.UseMiddleware<ErrorHandlingMiddleware>();
-
+// Middleware
 app.UseHttpsRedirection();
+
+app.UseCors("NextJsPolicy");
 
 app.MapControllers();
 
