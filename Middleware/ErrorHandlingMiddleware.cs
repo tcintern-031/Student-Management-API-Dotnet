@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace StudendPortal.Middleware
+namespace StudentPortal.Middleware
 {
     public class ErrorHandlingMiddleware
     {

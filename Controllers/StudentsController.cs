@@ -1,58 +1,45 @@
 using Microsoft.AspNetCore.Mvc;
-using StudendPortal.Models;
+using Microsoft.EntityFrameworkCore;
+using StudentPortal.Data;
+using StudentPortal.Models;
 
-namespace StudendPortal.Controllers
+namespace StudentPortal.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class StudentsController : ControllerBase
     {
-        private static readonly List<Student> Students = new()
+        private readonly AppDbContext _context;
+
+        public StudentsController(AppDbContext context)
         {
-            new Student
-            {
-                Id = 1,
-                Name = "Hamza",
-                Email = "hamza@example.com",
-                Age = 24,
-                Course = "Computer Science"
-            },
-            new Student
-            {
-                Id = 2,
-                Name = "Ali",
-                Email = "ali@example.com",
-                Age = 22,
-                Course = "Software Engineering"
-            },
-            new Student
-            {
-                Id = 3,
-                Name = "Ahmed",
-                Email = "ahmed@example.com",
-                Age = 23,
-                Course = "Information Technology"
-            }
-        };
+            _context = context;
+        }
 
         // GET: api/students
         [HttpGet]
-        public IActionResult GetAllStudents()
+        public async Task<ActionResult<IEnumerable<Student>>> GetAllStudents()
         {
-            return Ok(Students);
+            var students = await _context.Students
+                .Include(s => s.Enrollments)
+                .ToListAsync();
+
+            return Ok(students);
         }
 
         // GET: api/students/1
         [HttpGet("{id}")]
-        public IActionResult GetStudentById(int id)
+        public async Task<ActionResult<Student>> GetStudentById(int id)
         {
-            var student = Students.FirstOrDefault(s => s.Id == id);
+            var student = await _context.Students
+                .Include(s => s.Enrollments)
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
             {
                 return NotFound(new
                 {
-                    message = "Student not found"
+                    message = "Student not found."
                 });
             }
 
@@ -61,13 +48,16 @@ namespace StudendPortal.Controllers
 
         // POST: api/students
         [HttpPost]
-        public IActionResult AddStudent(Student student)
+        public async Task<ActionResult<Student>> AddStudent(Student student)
         {
-            student.Id = Students.Count > 0
-                ? Students.Max(s => s.Id) + 1
-                : 1;
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-            Students.Add(student);
+            _context.Students.Add(student);
+
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(
                 nameof(GetStudentById),
@@ -78,15 +68,23 @@ namespace StudendPortal.Controllers
 
         // PUT: api/students/1
         [HttpPut("{id}")]
-        public IActionResult UpdateStudent(int id, Student updatedStudent)
+        public async Task<IActionResult> UpdateStudent(
+            int id,
+            Student updatedStudent)
         {
-            var student = Students.FirstOrDefault(s => s.Id == id);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
             {
                 return NotFound(new
                 {
-                    message = "Student not found"
+                    message = "Student not found."
                 });
             }
 
@@ -94,25 +92,31 @@ namespace StudendPortal.Controllers
             student.Email = updatedStudent.Email;
             student.Age = updatedStudent.Age;
             student.Course = updatedStudent.Course;
+            student.UserId = updatedStudent.UserId;
+
+            await _context.SaveChangesAsync();
 
             return Ok(student);
         }
 
         // DELETE: api/students/1
         [HttpDelete("{id}")]
-        public IActionResult DeleteStudent(int id)
+        public async Task<IActionResult> DeleteStudent(int id)
         {
-            var student = Students.FirstOrDefault(s => s.Id == id);
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
             {
                 return NotFound(new
                 {
-                    message = "Student not found"
+                    message = "Student not found."
                 });
             }
 
-            Students.Remove(student);
+            _context.Students.Remove(student);
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }
