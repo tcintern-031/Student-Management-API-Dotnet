@@ -1,242 +1,103 @@
-# Student Management API
+# Student Course Portal API
 
-A simple **Student Management REST API** built with **ASP.NET Core Web API**.
+A full-stack **Student Course Portal backend** built with **ASP.NET Core Web API, .NET 10, Entity Framework Core, SQL Server, JWT Authentication, Role-Based Authorization, and Docker**.
 
-This project was developed as part of my .NET internship to practice **MVC architecture, REST API design, CRUD operations, routing, validation, middleware, and HTTP status codes**.
-
-> **Note:** This version uses in-memory data storage. A database such as SQL Server with Entity Framework Core can be integrated in a future version.
+This project was developed as part of my .NET internship to practice building and deploying a production-style REST API.
 
 ---
 
 ## 🚀 Features
 
-* Get all students
-* Get a student by ID
-* Add a new student
-* Update an existing student
-* Delete a student
-* Request validation using Data Annotations
-* Proper HTTP status codes
-* Custom error-handling middleware
-* RESTful API routing
-* In-memory student data
+### Student Management
+- Get all students
+- Get student by ID
+- Create student
+- Update student
+- Delete student
+- Student validation
+
+### Course Management
+- Get all courses
+- Get course by ID
+- Create course
+- Update course
+- Delete course
+- Featured courses
+- Instructor ownership
+
+### User Authentication
+- User registration
+- User login
+- Password hashing
+- JWT token generation
+- JWT token validation
+- Token expiration
+
+### Authorization
+The API supports three roles:
+
+- Student
+- Instructor
+- Admin
+
+Role-based access control is implemented using ASP.NET Core authorization.
+
+### Docker
+- Multi-stage Docker build
+- .NET 10 SDK build image
+- .NET 10 ASP.NET runtime image
+- Docker environment variables
+- Containerized ASP.NET Core API
+- SQL Server connection from Docker
+- Docker port mapping
 
 ---
 
 ## 🛠️ Technologies Used
 
-* C#
-* ASP.NET Core Web API
-* .NET
-* REST API
-* Data Annotations
-* Postman
-* Git
-* GitHub
+- C#
+- ASP.NET Core Web API
+- .NET 10
+- Entity Framework Core
+- SQL Server
+- JWT Authentication
+- ASP.NET Core Authorization
+- Docker
+- Docker Desktop
+- REST API
+- Postman
+- Git
+- GitHub
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-StudendPortal/
+StudentPortal/
 │
 ├── Controllers/
-│   └── StudentsController.cs
+│   ├── CoursesController.cs
+│   ├── EnrollmentsController.cs
+│   ├── StudentsController.cs
+│   └── UsersController.cs
+│
+├── Data/
+│   └── AppDbContext.cs
 │
 ├── Models/
-│   └── Student.cs
+│   ├── Course.cs
+│   ├── Enrollment.cs
+│   ├── Student.cs
+│   └── User.cs
 │
-├── Middleware/
-│   └── ErrorHandlingMiddleware.cs
+├── Services/
+│   └── JwtService.cs
 │
 ├── Program.cs
 ├── appsettings.json
-├── appsettings.Development.json
-├── StudendPortal.csproj
+├── StudentPortal.csproj
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
 └── README.md
-```
-
----
-
-## 🔗 API Endpoints
-
-| Method | Endpoint             | Description       | Status      |
-| ------ | -------------------- | ----------------- | ----------- |
-| GET    | `/api/Students`      | Get all students  | 200 OK      |
-| GET    | `/api/Students/{id}` | Get student by ID | 200 / 404   |
-| POST   | `/api/Students`      | Add a new student | 201 Created |
-| PUT    | `/api/Students/{id}` | Update a student  | 200 / 404   |
-| DELETE | `/api/Students/{id}` | Delete a student  | 204 / 404   |
-
----
-
-## 📝 Student Object
-
-A student contains the following properties:
-
-```json
-{
-  "id": 1,
-  "name": "Hamza",
-  "email": "hamza@example.com",
-  "age": 24,
-  "course": "Computer Science"
-}
-```
-
----
-
-## 📌 Example Requests
-
-### Get All Students
-
-```http
-GET /api/Students
-```
-
-### Get Student by ID
-
-```http
-GET /api/Students/1
-```
-
-### Add Student
-
-```http
-POST /api/Students
-Content-Type: application/json
-```
-
-Request body:
-
-```json
-{
-  "name": "Usman",
-  "email": "usman@example.com",
-  "age": 21,
-  "course": "Software Engineering"
-}
-```
-
-### Update Student
-
-```http
-PUT /api/Students/1
-Content-Type: application/json
-```
-
-Request body:
-
-```json
-{
-  "name": "Usman Khan",
-  "email": "usmankhan@example.com",
-  "age": 22,
-  "course": "Computer Science"
-}
-```
-
-### Delete Student
-
-```http
-DELETE /api/Students/1
-```
-
----
-
-## ✅ Validation
-
-The API uses ASP.NET Core Data Annotations for basic validation.
-
-Examples include:
-
-* Required fields
-* Maximum string length
-* Age range validation
-
-Invalid requests return an appropriate `400 Bad Request` response.
-
----
-
-## ⚠️ Error Handling
-
-A custom middleware is included to handle unexpected application errors and return a consistent JSON error response.
-
-Example:
-
-```json
-{
-  "message": "An unexpected error occurred."
-}
-```
-
----
-
-## ▶️ How to Run
-
-### Prerequisites
-
-* .NET SDK
-* Visual Studio or Visual Studio Code
-* Postman (recommended for API testing)
-
-### Clone the repository
-
-```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### Navigate to the project
-
-```bash
-cd StudendPortal
-```
-
-### Run the application
-
-```bash
-dotnet run
-```
-
-The API will start on the configured local HTTP/HTTPS port.
-
----
-
-## 🧪 Testing
-
-The API was tested using **Postman**.
-
-The following operations were tested successfully:
-
-* GET all students
-* GET student by ID
-* POST a new student
-* PUT/update a student
-* DELETE a student
-* 404 response for a non-existing student
-* Validation for invalid student data
-
----
-
-## 🔮 Future Improvements
-
-Possible future improvements include:
-
-* SQL Server database integration
-* Entity Framework Core
-* Repository and Service layers
-* Authentication and authorization
-* DTOs
-* Global API response models
-* Swagger/OpenAPI documentation
-* Unit and integration testing
-* Pagination and filtering
-
----
-
-## 👨‍💻 Author
-
-**Hafiz Hamza**
-
-.NET Software Engineering Intern
